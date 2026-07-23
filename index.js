@@ -104,7 +104,12 @@ app.post("/signup", async (req, res) => {
 
     const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: "1h" });
 
-    res.cookie("token", token, { httpOnly: true, sameSite: "lax", path: "/" });
+    res.cookie("token", token, {
+      httpOnly: true,
+      sameSite: NODE_ENV === "production" ? "none" : "lax",
+      secure: NODE_ENV === "production",
+      path: "/",
+    });
     res.status(201).json({ message: "User created successfully", token, user: { id: user.id, name: user.name, email: user.email, role: user.role } });
   } catch (error) {
     console.error(error);
